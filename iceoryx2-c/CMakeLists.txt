@@ -69,6 +69,9 @@ target_link_libraries(static-lib INTERFACE
     $<$<PLATFORM_ID:FreeBSD>:rt util>
     $<$<PLATFORM_ID:Linux>:dl rt>
     $<$<PLATFORM_ID:QNX>:stdc++ socket>
+    # VxWorks: the unwinder the Rust std objects need (_Unwind_Resume) is in the C++ runtime
+    # (libllvmcplus), which needs the C++ library (libcplusplus); wr-c++ links both
+    $<$<PLATFORM_ID:VxWorks>:llvmcplus cplusplus>
 )
 # target_link_libraries(shared-lib INTERFACE
 #     iceoryx2-c::includes-only
