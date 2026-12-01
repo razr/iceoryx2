@@ -38,7 +38,11 @@ pub unsafe fn fcntl_int(fd: int, cmd: int, arg: int) -> int {
 }
 
 pub unsafe fn fcntl(fd: int, cmd: int, arg: *mut flock) -> int {
-    unsafe { libc::fcntl(fd, cmd, arg) }
+    let ret = unsafe { libc::fcntl(fd, cmd, arg) };
+    if ret != -1 && (cmd == crate::posix::F_SETLK || cmd == crate::posix::F_SETLKW) {
+        super::record_locks::lock_was_set(fd, unsafe { &*arg });
+    }
+    ret
 }
 
 pub unsafe fn fcntl2(fd: int, cmd: int) -> int {

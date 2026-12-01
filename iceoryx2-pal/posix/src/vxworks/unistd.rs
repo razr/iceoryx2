@@ -53,7 +53,10 @@ pub unsafe fn dup(fildes: int) -> int {
 }
 
 pub unsafe fn close(fd: int) -> int {
-    unsafe { libc::close(fd) }
+    super::record_locks::forget(fd);
+    let ret = unsafe { libc::close(fd) };
+    super::record_locks::restore();
+    ret
 }
 
 pub unsafe fn read(fd: int, buf: *mut void, count: size_t) -> ssize_t {
@@ -65,7 +68,9 @@ pub unsafe fn write(fd: int, buf: *const void, count: size_t) -> ssize_t {
 }
 
 pub unsafe fn access(pathname: *const c_char, mode: int) -> int {
-    unsafe { libc::access(pathname, mode) }
+    let ret = unsafe { libc::access(pathname, mode) };
+    super::record_locks::restore();
+    ret
 }
 
 pub unsafe fn unlink(pathname: *const c_char) -> int {

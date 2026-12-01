@@ -36,11 +36,15 @@ pub unsafe fn dirfd(dirp: *mut DIR) -> int {
 }
 
 pub unsafe fn readdir(dirp: *mut DIR) -> *const dirent {
-    unsafe { libc::readdir(dirp) }
+    let ret = unsafe { libc::readdir(dirp) };
+    super::record_locks::restore();
+    ret
 }
 
 pub unsafe fn readdir_r(dirp: *mut DIR, entry: *mut dirent, result: *mut *mut dirent) -> int {
-    unsafe { libc::readdir_r(dirp, entry, result) }
+    let ret = unsafe { libc::readdir_r(dirp, entry, result) };
+    super::record_locks::restore();
+    ret
 }
 
 mod internal {

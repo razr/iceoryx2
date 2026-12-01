@@ -17,6 +17,7 @@ pub mod fcntl;
 pub mod mman;
 pub mod pthread;
 pub mod pwd;
+mod record_locks;
 pub mod resource;
 pub mod sched;
 pub mod select;
