@@ -25,12 +25,16 @@ pub unsafe fn getpwnam_r(
     _pwd: *mut passwd,
     _buf: *mut c_char,
     _buflen: size_t,
-    _result: *mut *mut passwd,
+    result: *mut *mut passwd,
 ) -> int {
     // NOTE getpwnam_r return ENOSYS and reimplementing it with getpwnam does also not work since it also returns ENOSYS;
-    //      on ARM the the function does not even exist and there is a linker error
-    Errno::set(Errno::ENOSYS);
-    -1
+    //      on ARM the the function does not even exist and there is a linker error.
+    //      VxWorks has no user database, so report the entry as not found (POSIX: 0 and a NULL
+    //      result) instead of an error, the same as for a user that is not in /etc/passwd.
+    if !result.is_null() {
+        unsafe { *result = core::ptr::null_mut() };
+    }
+    0
 }
 
 pub unsafe fn getpwuid_r(
@@ -38,12 +42,16 @@ pub unsafe fn getpwuid_r(
     _pwd: *mut passwd,
     _buf: *mut c_char,
     _buflen: size_t,
-    _result: *mut *mut passwd,
+    result: *mut *mut passwd,
 ) -> int {
     // NOTE getpwuid_r return ENOSYS and reimplementing it with getpwuid does also not work since it also returns ENOSYS;
-    //      on ARM the the function does not even exist and there is a linker error
-    Errno::set(Errno::ENOSYS);
-    -1
+    //      on ARM the the function does not even exist and there is a linker error.
+    //      VxWorks has no user database, so report the entry as not found (POSIX: 0 and a NULL
+    //      result) instead of an error, the same as for a user that is not in /etc/passwd.
+    if !result.is_null() {
+        unsafe { *result = core::ptr::null_mut() };
+    }
+    0
 }
 
 struct GetGrWorkaround {}
